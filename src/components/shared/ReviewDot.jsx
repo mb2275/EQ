@@ -46,9 +46,10 @@ export function ReviewStatusCell({ status, companyName, ticker, onConfirm }) {
       <button
         ref={triggerRef}
         onClick={() => { setOpen(!open); setPending(null); }}
-        className="flex items-center gap-2 text-sm hover:bg-gray-100 px-2 py-1 rounded transition-colors cursor-pointer"
         title={REVIEW_STATUS_DETAIL_LABELS[status] || status}
-        style={{ borderRadius: 'var(--radius-1)' }}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-1) var(--space-2)', background: 'transparent', border: 0, cursor: 'pointer', borderRadius: 'var(--radius-1)', transition: 'background var(--motion-fast) var(--ease-out)', fontFamily: 'var(--font-sans)' }}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
       >
         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={dotColor} />
         <span className="text-xs font-medium" style={{ color: 'var(--fg-1)' }}>{style.text}</span>
@@ -69,8 +70,9 @@ export function ReviewStatusCell({ status, companyName, ticker, onConfirm }) {
                   <button
                     key={s}
                     onClick={() => handleSelect(s)}
-                    className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2.5 hover:bg-gray-50 border-b last:border-b-0 transition-colors ${s === status ? 'font-medium' : ''}`}
-                    style={{ borderColor: 'var(--border-hairline)', background: s === status ? 'var(--bg-tint)' : undefined }}
+                    style={{ width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)', borderBottom: '1px solid var(--border-hairline)', background: s === status ? 'var(--bg-tint)' : 'transparent', cursor: 'pointer', transition: 'background var(--motion-fast) var(--ease-out)', fontFamily: 'var(--font-sans)', fontWeight: s === status ? 'var(--fw-bold)' : undefined }}
+                    onMouseEnter={e => { if (s !== status) e.currentTarget.style.background = 'var(--bg-tint)'; }}
+                    onMouseLeave={e => { if (s !== status) e.currentTarget.style.background = 'transparent'; }}
                   >
                     <span className="w-2.5 h-2.5 rounded-full" style={sDot} />
                     <span style={{ color: 'var(--fg-1)' }}>{REVIEW_STATUS_DETAIL_LABELS[s]}</span>

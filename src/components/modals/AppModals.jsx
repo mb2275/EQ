@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Search, Link, ExternalLink } from 'lucide-react';
+import { X, Search, Link } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { useUIStore } from '../../store/useUIStore.js';
 import { RichTextEditor } from '../shared/RichTextEditor.jsx';
@@ -15,15 +15,52 @@ import { SECTORS, RATINGS, TYPES, COVERAGE_CATEGORIES, REVIEW_STATUSES, REVIEW_S
 // the entire modal tree → TipTap editor is destroyed → typing fails.
 const ModalWrapper = ({ title, children, wide, onClose }) => (
   <div className="modal-scrim">
-    <div className={`modal w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[100vh] sm:max-h-[90vh] overflow-y-auto`} onClick={e => e.stopPropagation()}>
-      <div className="modal__head sticky top-0 z-10">
-        <h2 className="text-xl font-bold">{title}</h2>
-        <button onClick={onClose} className="text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
+    <div
+      className="modal"
+      style={{ width: '100%', maxWidth: wide ? 768 : 512, maxHeight: '90vh', overflowY: 'auto' }}
+      onClick={e => e.stopPropagation()}
+    >
+      <div className="modal__head" style={{ position: 'sticky', top: 0, zIndex: 10 }}>
+        <span>{title}</span>
+        <button onClick={onClose} className="icon-btn" style={{ marginLeft: 'auto', color: 'var(--white)', opacity: 0.8 }}>
+          <X style={{ width: 18, height: 18 }} />
+        </button>
       </div>
-      <div className="p-6 space-y-4">{children}</div>
+      <div className="modal__body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        {children}
+      </div>
     </div>
   </div>
 );
+
+const Field = ({ label, children }) => (
+  <div className="field">
+    <label>{label}</label>
+    {children}
+  </div>
+);
+
+const FieldGrid = ({ cols = 2, children }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 'var(--space-3)' }}>
+    {children}
+  </div>
+);
+
+const ModalFooter = ({ children }) => (
+  <div className="modal__foot">{children}</div>
+);
+
+const ErrorMsg = ({ msg }) => msg ? (
+  <div style={{ fontSize: 'var(--fs-small)', color: 'var(--qaic-maroon)', fontWeight: 'var(--fw-bold)', fontFamily: 'var(--font-sans)' }}>
+    {msg}
+  </div>
+) : null;
+
+const workflowBlockStyle = {
+  padding: 'var(--space-3)',
+  background: 'var(--bg-tint)',
+  border: '1px solid var(--border-hairline)',
+};
 
 export default function AppModals() {
   const store = useAppStore();
@@ -31,7 +68,6 @@ export default function AppModals() {
   const { modal, modalData, closeModal, addToast } = ui;
   const { user, analysts, companies, apiCredentials } = store;
 
-  // Form states
   const [form, setForm] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -40,10 +76,7 @@ export default function AppModals() {
 
   React.useEffect(() => {
     if (!modal) return;
-    setError('');
-    setLoading(false);
-    setAttachments([]);
-    setShowLinkPicker(false);
+    setError(''); setLoading(false); setAttachments([]); setShowLinkPicker(false);
     if (modal === 'add') {
       setForm({ ticker: '', name: '', sector: SECTORS[0], description: '', analyst: user?.name || '', rating: '', targetPrice: '', lastClosingPrice: '', isin: '', revSeg: [], revGeo: [], currency: 'USD', coverageCategory: 'portfolio', reviewStatus: null });
     } else if (modal === 'edit' && modalData) {
@@ -175,140 +208,356 @@ export default function AppModals() {
 
   if (!modal) return null;
 
-  // Add Company Modal
+  // ── Add Company ──────────────────────────────────────────────────────────
   if (modal === 'add') return (
     <ModalWrapper title="Add Company" wide onClose={closeModal}>
-      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-        <label className="block text-sm font-medium mb-2">ISIN Lookup</label>
-        <div className="flex gap-2">
-          <input value={form.isin || ''} onChange={e => f('isin', e.target.value.toUpperCase())} className="flex-1 px-3 py-2 border rounded-lg font-mono" placeholder="e.g. US0378331005" maxLength={12} />
-          <button onClick={handleIsinLookup} disabled={loading || !form.isin?.trim()} className="px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50 flex items-center gap-2">
-            {loading ? 'Looking up...' : <><Search className="w-4 h-4" />Lookup</>}
+
+      {/* ISIN Lookup */}
+      <div style={{ padding: 'var(--space-4)', background: 'var(--bg-tint)', border: '1px solid var(--border-hairline)', borderLeft: '3px solid var(--qaic-navy)' }}>
+        <div style={{ fontSize: 'var(--fs-small)', fontWeight: 'var(--fw-bold)', color: 'var(--fg-2)', marginBottom: 'var(--space-2)', fontFamily: 'var(--font-sans)' }}>ISIN Lookup</div>
+        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+          <input value={form.isin || ''} onChange={e => f('isin', e.target.value.toUpperCase())}
+            className="input" style={{ flex: 1, fontFamily: 'var(--font-mono)' }} placeholder="e.g. US0378331005" maxLength={12} />
+          <button onClick={handleIsinLookup} disabled={loading || !form.isin?.trim()} className="btn btn--sm"
+            style={{ opacity: (loading || !form.isin?.trim()) ? 0.5 : 1 }}>
+            {loading ? 'Looking up…' : <><Search style={{ width: 13, height: 13 }} />Lookup</>}
           </button>
         </div>
-        {error && <p className="text-red-600 text-sm mt-2">{error}</p>}
+        <ErrorMsg msg={error} />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1 text-gray-700">Ticker *</label><input value={form.ticker || ''} onChange={e => f('ticker', e.target.value.toUpperCase())} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900" /></div>
-        <div><label className="block text-sm font-medium mb-1 text-gray-700">Company Name *</label><input value={form.name || ''} onChange={e => f('name', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900" /></div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1 text-gray-700">Sector</label><select value={form.sector} onChange={e => f('sector', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900">{SECTORS.map(s => <option key={s}>{s}</option>)}</select></div>
-        <div><label className="block text-sm font-medium mb-1 text-gray-700">Currency</label><select value={form.currency || 'USD'} onChange={e => f('currency', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900">{SUPPORTED_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
-      </div>
-      <div><label className="block text-sm font-medium mb-1">Description *</label><textarea value={form.description || ''} onChange={e => f('description', e.target.value)} rows={3} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div className="grid grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1">Analyst</label><select value={form.analyst} onChange={e => f('analyst', e.target.value)} className="w-full px-3 py-2 border rounded-lg">{analysts.map(a => <option key={a.id} value={a.name}>{a.name}</option>)}</select></div>
-        <div><label className="block text-xs font-semibold mb-1 text-gray-500 uppercase tracking-wide">Coverage Category</label><select value={form.coverageCategory || 'portfolio'} onChange={e => { f('coverageCategory', e.target.value); if (e.target.value === 'portfolio') { f('reviewStatus', null); } else { if (!form.reviewStatus) f('reviewStatus', 'not_started'); }}} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 text-sm">{COVERAGE_CATEGORIES.map(c => <option key={c} value={c}>{COVERAGE_CATEGORY_LABELS[c]}</option>)}</select></div>
-      </div>
+
+      <FieldGrid cols={2}>
+        <Field label="Ticker *">
+          <input value={form.ticker || ''} onChange={e => f('ticker', e.target.value.toUpperCase())} className="input" style={{ fontFamily: 'var(--font-mono)' }} />
+        </Field>
+        <Field label="Company Name *">
+          <input value={form.name || ''} onChange={e => f('name', e.target.value)} className="input" />
+        </Field>
+      </FieldGrid>
+
+      <FieldGrid cols={2}>
+        <Field label="Sector">
+          <select value={form.sector} onChange={e => f('sector', e.target.value)} className="select">
+            {SECTORS.map(s => <option key={s}>{s}</option>)}
+          </select>
+        </Field>
+        <Field label="Currency">
+          <select value={form.currency || 'USD'} onChange={e => f('currency', e.target.value)} className="select">
+            {SUPPORTED_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </Field>
+      </FieldGrid>
+
+      <Field label="Description *">
+        <textarea value={form.description || ''} onChange={e => f('description', e.target.value)} rows={3} className="input" style={{ height: 'auto', resize: 'vertical' }} />
+      </Field>
+
+      <FieldGrid cols={2}>
+        <Field label="Analyst">
+          <select value={form.analyst} onChange={e => f('analyst', e.target.value)} className="select">
+            {analysts.map(a => <option key={a.id} value={a.name}>{a.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Coverage Category">
+          <select value={form.coverageCategory || 'portfolio'} onChange={e => { f('coverageCategory', e.target.value); if (e.target.value === 'portfolio') { f('reviewStatus', null); } else { if (!form.reviewStatus) f('reviewStatus', 'not_started'); }}} className="select">
+            {COVERAGE_CATEGORIES.map(c => <option key={c} value={c}>{COVERAGE_CATEGORY_LABELS[c]}</option>)}
+          </select>
+        </Field>
+      </FieldGrid>
+
       {form.coverageCategory === 'shortlist' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
-          <div><label className="block text-xs font-semibold mb-1 text-gray-500 uppercase tracking-wide">Review Status</label><select value={form.reviewStatus || 'not_started'} onChange={e => f('reviewStatus', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 text-sm">{REVIEW_STATUSES.map(s => <option key={s} value={s}>{REVIEW_STATUS_DETAIL_LABELS[s]}</option>)}</select></div>
+        <div style={workflowBlockStyle}>
+          <Field label="Review Status">
+            <select value={form.reviewStatus || 'not_started'} onChange={e => f('reviewStatus', e.target.value)} className="select">
+              {REVIEW_STATUSES.map(s => <option key={s} value={s}>{REVIEW_STATUS_DETAIL_LABELS[s]}</option>)}
+            </select>
+          </Field>
         </div>
       )}
-      {(form.coverageCategory || 'portfolio') === 'portfolio' && (<>
-        <div className="grid grid-cols-2 gap-4">
-          <div><label className="block text-sm font-medium mb-1">Rating</label><select value={form.rating || ''} onChange={e => f('rating', e.target.value)} className="w-full px-3 py-2 border rounded-lg"><option value="">Select Rating</option>{RATINGS.map(r => <option key={r}>{r}</option>)}</select></div>
-          <div><label className="block text-sm font-medium mb-1">Target Price</label><input type="number" step="0.01" value={form.targetPrice || ''} onChange={e => f('targetPrice', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex items-center"><div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 w-full text-sm text-emerald-800">{form.lastClosingPrice ? `Last Close: ${formatCurrency(parseFloat(form.lastClosingPrice), form.currency || 'USD')}` : 'Price fetched on save'}</div></div>
-        </div>
-      </>)}
-      <div className="flex justify-end gap-3 pt-4 border-t">
-        <button onClick={closeModal} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button>
-        <button data-save-btn onClick={handleAddCompany} disabled={loading} className="px-4 py-2 bg-rose-900 text-white rounded-lg hover:bg-rose-950 disabled:opacity-50">{loading ? 'Fetching Price...' : 'Add Company'}</button>
-      </div>
+
+      {(form.coverageCategory || 'portfolio') === 'portfolio' && (
+        <>
+          <FieldGrid cols={2}>
+            <Field label="Rating">
+              <select value={form.rating || ''} onChange={e => f('rating', e.target.value)} className="select">
+                <option value="">Select Rating</option>
+                {RATINGS.map(r => <option key={r}>{r}</option>)}
+              </select>
+            </Field>
+            <Field label="Target Price">
+              <input type="number" step="0.01" value={form.targetPrice || ''} onChange={e => f('targetPrice', e.target.value)} className="input" style={{ fontFamily: 'var(--font-mono)' }} />
+            </Field>
+          </FieldGrid>
+          <div style={{ padding: 'var(--space-3) var(--space-4)', background: 'var(--bg-tint)', border: '1px solid var(--border-hairline)', fontSize: 'var(--fs-small)', color: 'var(--fg-2)', fontFamily: 'var(--font-sans)' }}>
+            {form.lastClosingPrice ? `Last Close: ${formatCurrency(parseFloat(form.lastClosingPrice), form.currency || 'USD')}` : 'Price will be fetched on save'}
+          </div>
+        </>
+      )}
+
+      <ModalFooter>
+        <button onClick={closeModal} className="btn btn--ghost btn--sm">Cancel</button>
+        <button data-save-btn onClick={handleAddCompany} disabled={loading} className="btn btn--sm"
+          style={{ opacity: loading ? 0.6 : 1 }}>
+          {loading ? 'Fetching Price…' : 'Add Company'}
+        </button>
+      </ModalFooter>
     </ModalWrapper>
   );
 
-  // Edit Company
+  // ── Edit Company ─────────────────────────────────────────────────────────
   if (modal === 'edit' && modalData) return (
     <ModalWrapper title={`Edit ${modalData.ticker}`} onClose={closeModal}>
-      <div className="grid grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1">Ticker</label><input value={form.ticker || ''} onChange={e => f('ticker', e.target.value.toUpperCase())} className="w-full px-3 py-2 border rounded-lg" /></div>
-        <div><label className="block text-sm font-medium mb-1">Company Name</label><input value={form.name || ''} onChange={e => f('name', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      </div>
-      <div><label className="block text-sm font-medium mb-1">Sector</label><select value={form.sector} onChange={e => f('sector', e.target.value)} className="w-full px-3 py-2 border rounded-lg">{SECTORS.map(s => <option key={s}>{s}</option>)}</select></div>
-      <div><label className="block text-sm font-medium mb-1">Description</label><textarea value={form.description || ''} onChange={e => f('description', e.target.value)} rows={3} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1 text-gray-700">Analyst</label><select value={form.analyst} onChange={e => f('analyst', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900">{analysts.map(a => <option key={a.id} value={a.name}>{a.name}</option>)}</select></div>
-        {(form.coverageCategory || 'portfolio') !== 'shortlist' && <div><label className="block text-sm font-medium mb-1 text-gray-700">Rating</label><select value={form.rating} onChange={e => f('rating', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900">{RATINGS.map(r => <option key={r}>{r}</option>)}</select></div>}
-      </div>
-      <div><label className="block text-sm font-medium mb-1 text-gray-700">Currency</label><select value={form.currency || 'USD'} onChange={e => f('currency', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900">{SUPPORTED_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
-      <div className="grid grid-cols-2 gap-4">
-        {(form.coverageCategory || 'portfolio') !== 'shortlist' && <div><label className="block text-sm font-medium mb-1">Target Price</label><input type="number" step="0.01" value={form.targetPrice || ''} onChange={e => f('targetPrice', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>}
-        <div><label className="block text-sm font-medium mb-1">Current Price</label><input type="number" step="0.01" value={form.lastClosingPrice || ''} onChange={e => f('lastClosingPrice', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      </div>
-      {(form.coverageCategory || 'portfolio') !== 'shortlist' && <div><label className="block text-sm font-medium mb-1">Rationale</label><input value={form.rationale || ''} onChange={e => f('rationale', e.target.value)} className="w-full px-3 py-2 border rounded-lg" placeholder="Optional reason for change" /></div>}
-      {/* Coverage Workflow */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
-        <div><label className="block text-xs font-semibold mb-1 text-gray-500 uppercase tracking-wide">Coverage Category</label><select value={form.coverageCategory || 'portfolio'} onChange={e => { f('coverageCategory', e.target.value); if (e.target.value === 'portfolio') { f('reviewStatus', null); } else { if (!form.reviewStatus) f('reviewStatus', 'not_started'); f('rating', 'Under Review'); f('targetPrice', '0'); }}} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 text-sm">{COVERAGE_CATEGORIES.map(c => <option key={c} value={c}>{COVERAGE_CATEGORY_LABELS[c]}</option>)}</select></div>
-        {form.coverageCategory === 'shortlist' && (
-          <div><label className="block text-xs font-semibold mb-1 text-gray-500 uppercase tracking-wide">Review Status</label><select value={form.reviewStatus || 'not_started'} onChange={e => f('reviewStatus', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 text-sm">{REVIEW_STATUSES.map(s => <option key={s} value={s}>{REVIEW_STATUS_DETAIL_LABELS[s]}</option>)}</select></div>
+      <FieldGrid cols={2}>
+        <Field label="Ticker">
+          <input value={form.ticker || ''} onChange={e => f('ticker', e.target.value.toUpperCase())} className="input" style={{ fontFamily: 'var(--font-mono)' }} />
+        </Field>
+        <Field label="Company Name">
+          <input value={form.name || ''} onChange={e => f('name', e.target.value)} className="input" />
+        </Field>
+      </FieldGrid>
+
+      <Field label="Sector">
+        <select value={form.sector} onChange={e => f('sector', e.target.value)} className="select">
+          {SECTORS.map(s => <option key={s}>{s}</option>)}
+        </select>
+      </Field>
+
+      <Field label="Description">
+        <textarea value={form.description || ''} onChange={e => f('description', e.target.value)} rows={3} className="input" style={{ height: 'auto', resize: 'vertical' }} />
+      </Field>
+
+      <FieldGrid cols={2}>
+        <Field label="Analyst">
+          <select value={form.analyst} onChange={e => f('analyst', e.target.value)} className="select">
+            {analysts.map(a => <option key={a.id} value={a.name}>{a.name}</option>)}
+          </select>
+        </Field>
+        {(form.coverageCategory || 'portfolio') !== 'shortlist' && (
+          <Field label="Rating">
+            <select value={form.rating} onChange={e => f('rating', e.target.value)} className="select">
+              {RATINGS.map(r => <option key={r}>{r}</option>)}
+            </select>
+          </Field>
         )}
+      </FieldGrid>
+
+      <Field label="Currency">
+        <select value={form.currency || 'USD'} onChange={e => f('currency', e.target.value)} className="select">
+          {SUPPORTED_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </Field>
+
+      <FieldGrid cols={2}>
+        {(form.coverageCategory || 'portfolio') !== 'shortlist' && (
+          <Field label="Target Price">
+            <input type="number" step="0.01" value={form.targetPrice || ''} onChange={e => f('targetPrice', e.target.value)} className="input" style={{ fontFamily: 'var(--font-mono)' }} />
+          </Field>
+        )}
+        <Field label="Current Price">
+          <input type="number" step="0.01" value={form.lastClosingPrice || ''} onChange={e => f('lastClosingPrice', e.target.value)} className="input" style={{ fontFamily: 'var(--font-mono)' }} />
+        </Field>
+      </FieldGrid>
+
+      {(form.coverageCategory || 'portfolio') !== 'shortlist' && (
+        <Field label="Rationale">
+          <input value={form.rationale || ''} onChange={e => f('rationale', e.target.value)} className="input" placeholder="Optional reason for change" />
+        </Field>
+      )}
+
+      {/* Coverage Workflow */}
+      <div style={workflowBlockStyle}>
+        <FieldGrid cols={2}>
+          <Field label="Coverage Category">
+            <select value={form.coverageCategory || 'portfolio'} onChange={e => { f('coverageCategory', e.target.value); if (e.target.value === 'portfolio') { f('reviewStatus', null); } else { if (!form.reviewStatus) f('reviewStatus', 'not_started'); f('rating', 'Under Review'); f('targetPrice', '0'); }}} className="select">
+              {COVERAGE_CATEGORIES.map(c => <option key={c} value={c}>{COVERAGE_CATEGORY_LABELS[c]}</option>)}
+            </select>
+          </Field>
+          {form.coverageCategory === 'shortlist' && (
+            <Field label="Review Status">
+              <select value={form.reviewStatus || 'not_started'} onChange={e => f('reviewStatus', e.target.value)} className="select">
+                {REVIEW_STATUSES.map(s => <option key={s} value={s}>{REVIEW_STATUS_DETAIL_LABELS[s]}</option>)}
+              </select>
+            </Field>
+          )}
+        </FieldGrid>
       </div>
-      <div className="flex justify-end gap-3 pt-4"><button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700">Cancel</button><button data-save-btn onClick={handleEditCompany} className="px-4 py-2 bg-rose-900 text-white rounded-lg hover:bg-rose-950">Save</button></div>
+
+      <ModalFooter>
+        <button onClick={closeModal} className="btn btn--ghost btn--sm">Cancel</button>
+        <button data-save-btn onClick={handleEditCompany} className="btn btn--sm">Save</button>
+      </ModalFooter>
     </ModalWrapper>
   );
 
-  // Add/Edit Commentary
+  // ── Add / Edit Commentary ─────────────────────────────────────────────────
   if ((modal === 'addComment' || modal === 'editComment') && modalData) return (
     <ModalWrapper title={modal === 'addComment' ? 'Add Commentary' : 'Edit Commentary'} wide onClose={closeModal}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1">Type</label><select value={form.type} onChange={e => f('type', e.target.value)} className="w-full px-3 py-2 border rounded-lg">{TYPES.map(t => <option key={t}>{t}</option>)}</select></div>
-        {modal === 'addComment' && <div><label className="block text-sm font-medium mb-1">Date</label><input type="date" value={form.date || ''} onChange={e => f('date', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>}
-      </div>
-      <div><label className="block text-sm font-medium mb-1">Commentary</label><RichTextEditor value={form.text || ''} onChange={v => f('text', v)} placeholder="Enter your commentary..." rows={8} /></div>
+      <FieldGrid cols={2}>
+        <Field label="Type">
+          <select value={form.type} onChange={e => f('type', e.target.value)} className="select">
+            {TYPES.map(t => <option key={t}>{t}</option>)}
+          </select>
+        </Field>
+        {modal === 'addComment' && (
+          <Field label="Date">
+            <input type="date" value={form.date || ''} onChange={e => f('date', e.target.value)} className="input" />
+          </Field>
+        )}
+      </FieldGrid>
+
+      <Field label="Commentary">
+        <RichTextEditor value={form.text || ''} onChange={v => f('text', v)} placeholder="Enter your commentary…" rows={8} />
+      </Field>
+
       <div>
-        <label className="block text-sm font-medium mb-2">Attachments</label>
-        <div className="flex items-center gap-3">
+        <div style={{ fontSize: 'var(--fs-small)', fontWeight: 'var(--fw-bold)', color: 'var(--fg-2)', marginBottom: 'var(--space-2)', fontFamily: 'var(--font-sans)' }}>Attachments</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           <FileAttachment userName={user?.name} onFileStored={att => setAttachments(p => [...p, att])} />
-          <button type="button" onClick={() => setShowLinkPicker(!showLinkPicker)} className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-sm"><Link className="w-4 h-4" />Add Link</button>
+          <button type="button" onClick={() => setShowLinkPicker(!showLinkPicker)} className="btn btn--ghost btn--sm">
+            <Link style={{ width: 13, height: 13 }} />Add Link
+          </button>
         </div>
-        {showLinkPicker && <div className="mt-3"><LinkPicker onSubmit={link => { setAttachments(p => [...p, { id: 'link' + Date.now(), name: link.name, type: 'link', linkType: link.linkType, url: link.url, path: link.path }]); setShowLinkPicker(false); }} onCancel={() => setShowLinkPicker(false)} /></div>}
-        {attachments.length > 0 && <div className="mt-3 space-y-1">{attachments.map(a => <div key={a.id} className="flex items-center justify-between bg-gray-50 px-3 py-1.5 rounded text-sm"><span className="text-gray-700">{a.name}{a.size ? ` (${(a.size/1024).toFixed(1)}KB)` : ''}</span><button onClick={() => setAttachments(p => p.filter(x => x.id !== a.id))} className="text-red-500"><X className="w-3 h-3" /></button></div>)}</div>}
+        {showLinkPicker && (
+          <div style={{ marginTop: 'var(--space-3)' }}>
+            <LinkPicker
+              onSubmit={link => { setAttachments(p => [...p, { id: 'link' + Date.now(), name: link.name, type: 'link', linkType: link.linkType, url: link.url, path: link.path }]); setShowLinkPicker(false); }}
+              onCancel={() => setShowLinkPicker(false)}
+            />
+          </div>
+        )}
+        {attachments.length > 0 && (
+          <div style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+            {attachments.map(a => (
+              <div key={a.id} style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: 'var(--space-2) var(--space-3)',
+                background: 'var(--bg-tint)',
+                border: '1px solid var(--border-hairline)',
+                fontSize: 'var(--fs-small)', color: 'var(--fg-1)',
+                fontFamily: 'var(--font-sans)',
+              }}>
+                <span>{a.name}{a.size ? ` (${(a.size/1024).toFixed(1)}KB)` : ''}</span>
+                <button onClick={() => setAttachments(p => p.filter(x => x.id !== a.id))} className="icon-btn icon-btn--danger">
+                  <X style={{ width: 12, height: 12 }} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="flex justify-end gap-3 pt-4"><button onClick={closeModal} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button><button onClick={modal === 'addComment' ? handleAddComment : handleEditComment} className="px-4 py-2 bg-rose-900 text-white rounded-lg hover:bg-rose-950">{modal === 'addComment' ? 'Add Commentary' : 'Save'}</button></div>
+
+      <ModalFooter>
+        <button onClick={closeModal} className="btn btn--ghost btn--sm">Cancel</button>
+        <button onClick={modal === 'addComment' ? handleAddComment : handleEditComment} className="btn btn--sm">
+          {modal === 'addComment' ? 'Add Commentary' : 'Save'}
+        </button>
+      </ModalFooter>
     </ModalWrapper>
   );
 
-  // Edit Thesis
+  // ── Edit Thesis ──────────────────────────────────────────────────────────
   if (modal === 'editThesis' && modalData) return (
     <ModalWrapper title="Edit Investment Thesis" wide onClose={closeModal}>
-      <div className="bg-emerald-50 border-l-4 border-emerald-700 p-4"><p className="text-sm text-blue-800">{!modalData.thesis?.text ? 'Create the first version.' : 'Changes create a new version.'}</p></div>
-      <div className="grid grid-cols-2 gap-4">
-        <div><label className="block text-sm font-medium mb-1">Rating</label><select value={form.rating} onChange={e => f('rating', e.target.value)} className="w-full px-3 py-2 border rounded-lg">{RATINGS.map(r => <option key={r}>{r}</option>)}</select></div>
-        {modalData?.coverageCategory !== 'shortlist' && <div><label className="block text-sm font-medium mb-1">Target Price</label><input type="number" step="0.01" value={form.targetPrice || ''} onChange={e => f('targetPrice', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>}
+      <div style={{ padding: 'var(--space-3) var(--space-4)', borderLeft: '3px solid var(--qaic-navy)', background: 'var(--bg-tint)', fontSize: 'var(--fs-small)', color: 'var(--fg-2)', fontFamily: 'var(--font-sans)' }}>
+        {!modalData.thesis?.text ? 'Create the first version of the investment thesis.' : 'Saving will create a new version and archive the current one.'}
       </div>
-      <div><label className="block text-sm font-medium mb-1">Investment Thesis</label><RichTextEditor value={form.text || ''} onChange={v => f('text', v)} placeholder="Enter thesis..." rows={12} /></div>
-      <div className="flex justify-end gap-3 pt-4"><button onClick={closeModal} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button><button onClick={handleEditThesis} className="px-4 py-2 bg-rose-900 text-white rounded-lg hover:bg-rose-950">Save Thesis</button></div>
+
+      <FieldGrid cols={2}>
+        <Field label="Rating">
+          <select value={form.rating} onChange={e => f('rating', e.target.value)} className="select">
+            {RATINGS.map(r => <option key={r}>{r}</option>)}
+          </select>
+        </Field>
+        {modalData?.coverageCategory !== 'shortlist' && (
+          <Field label="Target Price">
+            <input type="number" step="0.01" value={form.targetPrice || ''} onChange={e => f('targetPrice', e.target.value)} className="input" style={{ fontFamily: 'var(--font-mono)' }} />
+          </Field>
+        )}
+      </FieldGrid>
+
+      <Field label="Investment Thesis">
+        <RichTextEditor value={form.text || ''} onChange={v => f('text', v)} placeholder="Enter thesis…" rows={12} />
+      </Field>
+
+      <ModalFooter>
+        <button onClick={closeModal} className="btn btn--ghost btn--sm">Cancel</button>
+        <button onClick={handleEditThesis} className="btn btn--sm">Save Thesis</button>
+      </ModalFooter>
     </ModalWrapper>
   );
 
-  // Add/Edit Analyst
+  // ── Add / Edit Analyst ───────────────────────────────────────────────────
   if ((modal === 'addAnalyst' || modal === 'editAnalyst') && (modal === 'addAnalyst' || modalData)) return (
     <ModalWrapper title={modal === 'addAnalyst' ? 'Add Analyst' : 'Edit Analyst'} onClose={closeModal}>
-      <div><label className="block text-sm font-medium mb-1">Name *</label><input value={form.name || ''} onChange={e => f('name', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div><label className="block text-sm font-medium mb-1">Position *</label><input value={form.position || ''} onChange={e => f('position', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div><label className="block text-sm font-medium mb-1">Email *</label><input type="email" value={form.email || ''} onChange={e => f('email', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div><label className="block text-sm font-medium mb-1">Phone</label><input value={form.phone || ''} onChange={e => f('phone', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div><label className="block text-sm font-medium mb-1">Password *</label><input type="password" value={form.password || ''} onChange={e => f('password', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      {user?.role === 'admin' && <div><label className="block text-sm font-medium mb-1">Role</label><select value={form.role || 'analyst'} onChange={e => f('role', e.target.value)} className="w-full px-3 py-2 border rounded-lg"><option value="analyst">Analyst</option><option value="admin">Admin</option></select></div>}
-      {error && <p className="text-red-600 text-sm">{error}</p>}
-      <div className="flex justify-end gap-3 pt-4"><button onClick={closeModal} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button><button onClick={modal === 'addAnalyst' ? handleAddAnalyst : handleEditAnalyst} className="px-4 py-2 bg-rose-900 text-white rounded-lg hover:bg-rose-950">{modal === 'addAnalyst' ? 'Add' : 'Save'}</button></div>
+      <Field label="Name *">
+        <input value={form.name || ''} onChange={e => f('name', e.target.value)} className="input" />
+      </Field>
+      <Field label="Position *">
+        <input value={form.position || ''} onChange={e => f('position', e.target.value)} className="input" />
+      </Field>
+      <Field label="Email *">
+        <input type="email" value={form.email || ''} onChange={e => f('email', e.target.value)} className="input" />
+      </Field>
+      <Field label="Phone">
+        <input value={form.phone || ''} onChange={e => f('phone', e.target.value)} className="input" />
+      </Field>
+      <Field label="Password *">
+        <input type="password" value={form.password || ''} onChange={e => f('password', e.target.value)} className="input" />
+      </Field>
+      {user?.role === 'admin' && (
+        <Field label="Role">
+          <select value={form.role || 'analyst'} onChange={e => f('role', e.target.value)} className="select">
+            <option value="analyst">Analyst</option>
+            <option value="admin">Admin</option>
+          </select>
+        </Field>
+      )}
+      <ErrorMsg msg={error} />
+
+      <ModalFooter>
+        <button onClick={closeModal} className="btn btn--ghost btn--sm">Cancel</button>
+        <button onClick={modal === 'addAnalyst' ? handleAddAnalyst : handleEditAnalyst} className="btn btn--sm">
+          {modal === 'addAnalyst' ? 'Add' : 'Save'}
+        </button>
+      </ModalFooter>
     </ModalWrapper>
   );
 
-  // Link modals
+  // ── Supporting Document Link ─────────────────────────────────────────────
   if (modal === 'addThesisLink' || modal === 'addCommentLink') return (
     <ModalWrapper title="Add Supporting Document" onClose={closeModal}>
-      <div><label className="block text-sm font-medium mb-2">Link Type</label>
-        <div className="flex gap-2">{['url', 'onedrive', 'local'].map(t => <button key={t} onClick={() => f('linkType', t)} className={`flex-1 px-4 py-2 rounded-lg border ${form.linkType === t ? 'bg-emerald-50 border-emerald-600 text-emerald-700' : 'hover:bg-gray-50'}`}>{t === 'url' ? 'Web URL' : t === 'onedrive' ? 'OneDrive' : 'Local File'}</button>)}</div>
+      <div>
+        <div style={{ fontSize: 'var(--fs-small)', fontWeight: 'var(--fw-bold)', color: 'var(--fg-2)', marginBottom: 'var(--space-2)', fontFamily: 'var(--font-sans)' }}>Link Type</div>
+        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+          {['url', 'onedrive', 'local'].map(t => (
+            <button key={t} onClick={() => f('linkType', t)}
+              className={form.linkType === t ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
+              style={{ flex: 1 }}>
+              {t === 'url' ? 'Web URL' : t === 'onedrive' ? 'OneDrive' : 'Local File'}
+            </button>
+          ))}
+        </div>
       </div>
-      <div><label className="block text-sm font-medium mb-1">Display Name *</label><input value={form.linkName || ''} onChange={e => f('linkName', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div><label className="block text-sm font-medium mb-1">{form.linkType === 'local' ? 'File Path' : 'URL'} *</label><input value={form.linkType === 'local' ? (form.linkPath || '') : (form.linkUrl || '')} onChange={e => f(form.linkType === 'local' ? 'linkPath' : 'linkUrl', e.target.value)} className="w-full px-3 py-2 border rounded-lg" /></div>
-      <div className="flex justify-end gap-3 pt-4"><button onClick={closeModal} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button><button onClick={handleSubmitLink} disabled={!form.linkName} className="px-4 py-2 bg-rose-900 text-white rounded-lg hover:bg-rose-950 disabled:opacity-50">Add Link</button></div>
+
+      <Field label="Display Name *">
+        <input value={form.linkName || ''} onChange={e => f('linkName', e.target.value)} className="input" />
+      </Field>
+
+      <Field label={form.linkType === 'local' ? 'File Path *' : 'URL *'}>
+        <input
+          value={form.linkType === 'local' ? (form.linkPath || '') : (form.linkUrl || '')}
+          onChange={e => f(form.linkType === 'local' ? 'linkPath' : 'linkUrl', e.target.value)}
+          className="input"
+        />
+      </Field>
+
+      <ModalFooter>
+        <button onClick={closeModal} className="btn btn--ghost btn--sm">Cancel</button>
+        <button onClick={handleSubmitLink} disabled={!form.linkName} className="btn btn--sm"
+          style={{ opacity: !form.linkName ? 0.5 : 1 }}>
+          Add Link
+        </button>
+      </ModalFooter>
     </ModalWrapper>
   );
 

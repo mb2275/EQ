@@ -7,25 +7,35 @@ export function NavBar() {
   const user = useAppStore(s => s.user);
 
   const tabs = ['dashboard', 'companies', 'analysts'];
-  // Only show admin tab if user has admin role
-  if (user?.role === 'admin') {
-    tabs.push('admin');
-  }
+  if (user?.role === 'admin') tabs.push('admin');
 
   return (
-    <nav className="print:hidden" style={{ background: 'var(--white)', borderBottom: '1px solid var(--border-hairline)', boxShadow: 'var(--shadow-1)' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-8 overflow-x-auto whitespace-nowrap scrollbar-thin">
+    <nav className="print:hidden" style={{ background: 'var(--white)', borderBottom: '1px solid var(--border-hairline)' }}>
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '0 var(--space-6)', display: 'flex', alignItems: 'stretch' }}>
         {tabs.map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className="py-3 px-2 border-b-2 transition-colors shrink-0"
+            aria-current={tab === t ? 'page' : undefined}
             style={{
-              borderColor: tab === t ? 'var(--qaic-gold)' : 'transparent',
+              background: 'transparent',
+              border: 0,
+              padding: '0 var(--space-4)',
+              height: 44,
               color: tab === t ? 'var(--qaic-navy)' : 'var(--fg-2)',
-              fontWeight: tab === t ? 600 : 400,
-              fontSize: 'var(--fs-small)',
+              fontSize: 'var(--fs-caption)',
+              letterSpacing: 'var(--tracking-wide)',
+              textTransform: 'uppercase',
+              fontWeight: 'var(--fw-bold)',
+              fontFamily: 'var(--font-sans)',
+              cursor: 'pointer',
+              position: 'relative',
+              transition: 'color var(--motion-fast) var(--ease-out)',
+              borderBottom: tab === t ? '2px solid var(--qaic-navy)' : '2px solid transparent',
+              marginBottom: -1,
             }}
+            onMouseEnter={e => { if (tab !== t) e.currentTarget.style.color = 'var(--qaic-navy)'; }}
+            onMouseLeave={e => { if (tab !== t) e.currentTarget.style.color = 'var(--fg-2)'; }}
           >
             {t.charAt(0).toUpperCase() + t.slice(1)}
           </button>

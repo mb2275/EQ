@@ -71,8 +71,9 @@ export function CategoryMenu({ company, onAction }) {
             <button
               key={opt.key}
               onClick={() => handleSelect(opt.key)}
-              className="w-full text-left px-3 py-2.5 hover:bg-gray-50 last:border-b-0 transition-colors"
-              style={{ borderBottom: '1px solid var(--border-hairline)' }}
+              style={{ width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)', borderBottom: '1px solid var(--border-hairline)', background: 'transparent', display: 'block', cursor: 'pointer', transition: 'background var(--motion-fast) var(--ease-out)', fontFamily: 'var(--font-sans)' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
               <div className="text-sm font-medium" style={{ color: 'var(--fg-1)' }}>{opt.label}</div>
               <div className="text-xs mt-0.5" style={{ color: 'var(--fg-3)' }}>{opt.desc}</div>
