@@ -39,8 +39,9 @@ export function QuickSearchPalette({ onClose }) {
           <div style={{ maxHeight: '18rem', overflowY: 'auto' }}>
             {results.map(c => (
               <button key={c.id} onClick={() => goTo(c)}
-                className="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-gray-50"
-                style={{ borderBottom: '1px solid var(--border-hairline)' }}>
+                style={{ width: '100%', textAlign: 'left', padding: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-hairline)', background: 'transparent', cursor: 'pointer', transition: 'background var(--motion-fast) var(--ease-out)', fontFamily: 'var(--font-sans)' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                 <div>
                   <span className="font-semibold" style={{ color: 'var(--qaic-navy)' }}>{c.ticker}</span>
                   <span className="ml-2" style={{ color: 'var(--fg-1)' }}>{c.name}</span>

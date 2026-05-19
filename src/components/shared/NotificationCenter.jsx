@@ -51,8 +51,14 @@ export function NotificationCenter() {
       >
         <Bell className="w-5 h-5" />
         {notifications.length > 0 && (
-          <span className="absolute -top-1 -right-1 w-5 h-5 text-white text-[10px] font-bold rounded-full flex items-center justify-center"
-            style={{ background: 'var(--qaic-gold)', boxShadow: 'var(--shadow-1)' }}>
+          <span style={{
+            position: 'absolute', top: -4, right: -4,
+            width: 18, height: 18, borderRadius: '50%',
+            background: 'var(--qaic-gold)', boxShadow: 'var(--shadow-1)',
+            color: 'var(--white)', fontSize: 10, fontWeight: 'var(--fw-bold)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: 'var(--font-sans)',
+          }}>
             {notifications.length > 99 ? '99+' : notifications.length}
           </span>
         )}
@@ -86,8 +92,10 @@ export function NotificationCenter() {
                   <button
                     key={n.id}
                     onClick={() => goToCompany(n)}
-                    className="w-full text-left px-4 py-3 hover:bg-gray-50 last:border-b-0 transition-colors"
-                    style={{ borderBottom: '1px solid var(--border-hairline)' }}
+                    className="w-full text-left"
+                    style={{ padding: 'var(--space-3) var(--space-4)', borderBottom: '1px solid var(--border-hairline)', background: 'transparent', transition: 'background var(--motion-fast) var(--ease-out)', width: '100%', textAlign: 'left', display: 'block' }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">

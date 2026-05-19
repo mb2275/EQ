@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
-import { Users, Download, Plus, LogOut, RefreshCw, ChevronDown, TrendingUp, Edit2, History, Table, HelpCircle, Menu, X, Bell } from 'lucide-react';
+import { Download, Plus, LogOut, RefreshCw, ChevronDown, TrendingUp, Edit2, History, Table, HelpCircle, Menu, X, Bell } from 'lucide-react';
 import { COMPANY_LOGO } from '../../constants/index.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { useUIStore } from '../../store/useUIStore.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { NotificationCenter } from '../shared/NotificationCenter.jsx';
 import { exportCoverageList, exportRatingHistory, exportThesisSummaries, exportCommentary, exportCompanyReport } from '../../lib/exports.js';
-
-const CompanyLogo = ({ className = "w-8 h-8" }) => (
-  <img src={COMPANY_LOGO} alt="Company Logo" className={className} />
-);
 
 export function Header() {
   const { user, companies, priceLoading, logout } = useAppStore();
@@ -20,9 +16,7 @@ export function Header() {
 
   React.useEffect(() => {
     const handleClickOutside = (e) => {
-      if (showExportMenu && !e.target.closest('.export-dropdown')) {
-        setShowExportMenu(false);
-      }
+      if (showExportMenu && !e.target.closest('.export-dropdown')) setShowExportMenu(false);
     };
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
@@ -38,49 +32,73 @@ export function Header() {
     setShowExportMenu(false);
   };
 
+  const dropdownItemStyle = {
+    display: 'flex', alignItems: 'center', gap: 'var(--space-3)',
+    width: '100%', textAlign: 'left',
+    padding: 'var(--space-3) var(--space-4)',
+    borderBottom: '1px solid var(--border-hairline)',
+    background: 'transparent',
+    color: 'var(--fg-1)',
+    fontSize: 'var(--fs-small)',
+    cursor: 'pointer',
+    transition: 'background var(--motion-fast) var(--ease-out)',
+    fontFamily: 'var(--font-sans)',
+  };
+
   const ExportDropdown = () => (
     <div className="relative export-dropdown">
       <button
         onClick={(e) => { e.stopPropagation(); setShowExportMenu(!showExportMenu); }}
-        className="btn btn--ghost btn--sm flex items-center gap-2"
+        className="btn btn--ghost btn--sm"
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}
       >
-        <Download className="w-4 h-4" />
+        <Download style={{ width: 14, height: 14 }} />
         Export
-        <ChevronDown className="w-3.5 h-3.5" />
+        <ChevronDown style={{ width: 12, height: 12 }} />
       </button>
       {showExportMenu && (
-        <div className="absolute right-0 mt-2 w-64 z-50"
-          style={{ background: 'var(--white)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-1)', boxShadow: 'var(--shadow-2)' }}>
-          <div className="px-4 py-2" style={{ borderBottom: '1px solid var(--border-hairline)', background: 'var(--bg-tint)' }}>
-            <span className="text-xs font-semibold uppercase" style={{ color: 'var(--fg-3)', letterSpacing: 'var(--tracking-stamp)' }}>Export Data</span>
+        <div style={{
+          position: 'absolute', right: 0, top: 'calc(100% + 4px)',
+          width: 256, zIndex: 50,
+          background: 'var(--white)', border: '1px solid var(--border-hairline)',
+          borderTop: '3px solid var(--qaic-navy)',
+          boxShadow: 'var(--shadow-2)',
+        }}>
+          <div style={{ padding: 'var(--space-2) var(--space-4)', borderBottom: '1px solid var(--border-hairline)', background: 'var(--bg-tint)' }}>
+            <span style={{ fontSize: 'var(--fs-meta)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-stamp)', color: 'var(--fg-3)' }}>
+              Export Data
+            </span>
           </div>
-          <button onClick={() => { exportCoverageList(companies); setShowExportMenu(false); }}
-            className="w-full text-left px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-3"
-            style={{ borderBottom: '1px solid var(--border-hairline)', color: 'var(--fg-1)' }}>
-            <Table className="w-4 h-4" style={{ color: 'var(--qaic-navy)' }} /><span>Coverage List</span>
+          <button onClick={() => { exportCoverageList(companies); setShowExportMenu(false); }} style={dropdownItemStyle}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+            <Table style={{ width: 14, height: 14, color: 'var(--qaic-navy)' }} /><span>Coverage List</span>
           </button>
-          <button onClick={() => { exportRatingHistory(companies); setShowExportMenu(false); }}
-            className="w-full text-left px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-3"
-            style={{ borderBottom: '1px solid var(--border-hairline)', color: 'var(--fg-1)' }}>
-            <TrendingUp className="w-4 h-4" style={{ color: 'var(--qaic-navy)' }} /><span>Rating History</span>
+          <button onClick={() => { exportRatingHistory(companies); setShowExportMenu(false); }} style={dropdownItemStyle}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+            <TrendingUp style={{ width: 14, height: 14, color: 'var(--qaic-navy)' }} /><span>Rating History</span>
           </button>
-          <button onClick={() => { exportThesisSummaries(companies); setShowExportMenu(false); }}
-            className="w-full text-left px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-3"
-            style={{ borderBottom: '1px solid var(--border-hairline)', color: 'var(--fg-1)' }}>
-            <Edit2 className="w-4 h-4" style={{ color: 'var(--qaic-navy)' }} /><span>Thesis Summaries</span>
+          <button onClick={() => { exportThesisSummaries(companies); setShowExportMenu(false); }} style={dropdownItemStyle}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+            <Edit2 style={{ width: 14, height: 14, color: 'var(--qaic-navy)' }} /><span>Thesis Summaries</span>
           </button>
-          <button onClick={() => { exportCommentary(companies); setShowExportMenu(false); }}
-            className="w-full text-left px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-3"
-            style={{ borderBottom: '1px solid var(--border-hairline)', color: 'var(--fg-1)' }}>
-            <History className="w-4 h-4" style={{ color: 'var(--qaic-navy)' }} /><span>All Commentary</span>
+          <button onClick={() => { exportCommentary(companies); setShowExportMenu(false); }} style={dropdownItemStyle}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-tint)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+            <History style={{ width: 14, height: 14, color: 'var(--qaic-navy)' }} /><span>All Commentary</span>
           </button>
-          <div className="px-4 py-2" style={{ borderBottom: '1px solid var(--border-hairline)', background: 'var(--bg-tint)' }}>
-            <span className="text-xs font-semibold uppercase" style={{ color: 'var(--fg-3)', letterSpacing: 'var(--tracking-stamp)' }}>Selected Company</span>
+          <div style={{ padding: 'var(--space-2) var(--space-4)', borderBottom: '1px solid var(--border-hairline)', background: 'var(--bg-tint)' }}>
+            <span style={{ fontSize: 'var(--fs-meta)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-stamp)', color: 'var(--fg-3)' }}>
+              Selected Company
+            </span>
           </div>
           <button onClick={handleExportReport}
-            className={`w-full text-left px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-3 ${selectedCompany ? '' : 'cursor-not-allowed'}`}
-            style={{ color: selectedCompany ? 'var(--fg-1)' : 'var(--fg-3)' }}>
-            <Download className="w-4 h-4" style={{ color: 'var(--qaic-maroon)' }} />
+            style={{ ...dropdownItemStyle, borderBottom: 0, color: selectedCompany ? 'var(--fg-1)' : 'var(--fg-3)', cursor: selectedCompany ? 'pointer' : 'not-allowed' }}
+            onMouseEnter={e => { if (selectedCompany) e.currentTarget.style.background = 'var(--bg-tint)'; }}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+            <Download style={{ width: 14, height: 14, color: 'var(--qaic-maroon)' }} />
             <span>{selectedCompany ? `${selectedCompany.ticker} Full Report` : 'Select a company first'}</span>
           </button>
         </div>
@@ -88,47 +106,53 @@ export function Header() {
     </div>
   );
 
+  const userInitials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'U';
+
   return (
     <header className="app-header print:hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <CompanyLogo className="w-10 h-10" />
-          <div>
-            <div className="text-xs uppercase font-bold" style={{ color: 'var(--fg-3)', letterSpacing: 'var(--tracking-stamp)', fontSize: '10px' }}>QAIC Equity Research</div>
-            <div className="text-sm font-bold uppercase" style={{ color: 'var(--qaic-navy)', letterSpacing: '0.10em', fontSize: '12px' }}>Coverage Platform</div>
+      <div className="app-header__bar">
+        {/* Brand */}
+        <div className="app-header__brand">
+          <img src={COMPANY_LOGO} alt="QAIC" style={{ height: 40, width: 'auto' }} />
+          <div className="app-header__product">
+            <div className="eyebrow">QAIC Equity Research</div>
+            <div className="title">
+              Coverage Platform
+              {priceLoading && <RefreshCw style={{ width: 11, height: 11, display: 'inline', marginLeft: 6, animation: 'spin 1s linear infinite', verticalAlign: 'middle' }} />}
+            </div>
           </div>
-          {priceLoading && <RefreshCw className="w-4 h-4 animate-spin" style={{ color: 'var(--fg-3)' }} />}
         </div>
+
+        {/* Spacer */}
+        <div style={{ flex: 1 }} />
 
         {/* Desktop controls */}
         {isDesktop ? (
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5" style={{ borderRight: '1px solid var(--border-hairline)', paddingRight: 'var(--space-4)', marginRight: 'var(--space-2)' }}>
-              <div className="text-right">
-                <div className="text-sm font-bold" style={{ color: 'var(--qaic-navy)' }}>{user?.name}</div>
-                <div className="text-xs" style={{ color: 'var(--fg-2)' }}>{user?.position}</div>
-              </div>
+          <div className="app-header__user">
+            <div className="who">
+              <div className="name">{user?.name}</div>
+              <div className="position">{user?.position}</div>
             </div>
+            <div className="avatar">{userInitials}</div>
             <NotificationCenter />
             <ExportDropdown />
             <button onClick={() => openModal('add')} className="btn btn--sm">
-              <Plus className="w-4 h-4" />Add Company
+              <Plus style={{ width: 14, height: 14 }} />Add Company
             </button>
-            <button onClick={() => {
-              const evt = new KeyboardEvent('keydown', { key: '?', bubbles: true });
-              document.dispatchEvent(evt);
-            }} className="icon-btn" title="Keyboard shortcuts (?)">
-              <HelpCircle className="w-4 h-4" />
+            <button
+              onClick={() => { const evt = new KeyboardEvent('keydown', { key: '?', bubbles: true }); document.dispatchEvent(evt); }}
+              className="icon-btn" title="Keyboard shortcuts (?)">
+              <HelpCircle style={{ width: 16, height: 16 }} />
             </button>
-            <button onClick={logout} className="icon-btn icon-btn--danger" title="Sign out">
-              <LogOut className="w-4 h-4" />
+            <button onClick={logout} className="logout" title="Sign out">
+              <LogOut style={{ width: 14, height: 14 }} />Sign Out
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-3) 0' }}>
             <NotificationCenter />
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} style={{ color: 'var(--fg-1)' }} className="p-2">
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} style={{ background: 'transparent', border: 0, padding: 'var(--space-2)', color: 'var(--fg-2)', cursor: 'pointer' }}>
+              {mobileMenuOpen ? <X style={{ width: 22, height: 22 }} /> : <Menu style={{ width: 22, height: 22 }} />}
             </button>
           </div>
         )}
@@ -136,20 +160,20 @@ export function Header() {
 
       {/* Mobile slide-out menu */}
       {!isDesktop && mobileMenuOpen && (
-        <div className="px-6 py-4 space-y-3" style={{ background: 'var(--bg-tint)', borderTop: '1px solid var(--border-hairline)' }}>
-          <div className="flex items-center gap-3 px-4 py-2" style={{ background: 'var(--white)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-1)' }}>
-            <Users className="w-5 h-5" style={{ color: 'var(--fg-2)' }} />
+        <div style={{ padding: 'var(--space-4) var(--space-5)', background: 'var(--bg-tint)', borderTop: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)', background: 'var(--white)', border: '1px solid var(--border-hairline)' }}>
+            <div className="avatar" style={{ width: 32, height: 32, background: 'var(--qaic-navy)', color: 'var(--white)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-caption)', fontWeight: 700 }}>{userInitials}</div>
             <div>
-              <div className="font-semibold text-sm" style={{ color: 'var(--qaic-navy)' }}>{user?.name}</div>
-              <div className="text-xs" style={{ color: 'var(--fg-2)' }}>{user?.position}</div>
+              <div style={{ fontWeight: 700, fontSize: 'var(--fs-small)', color: 'var(--qaic-navy)' }}>{user?.name}</div>
+              <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--fg-2)' }}>{user?.position}</div>
             </div>
           </div>
-          <button onClick={() => { openModal('add'); setMobileMenuOpen(false); }} className="btn w-full justify-center">
-            <Plus className="w-5 h-5" />Add Company
+          <button onClick={() => { openModal('add'); setMobileMenuOpen(false); }} className="btn" style={{ justifyContent: 'center' }}>
+            <Plus style={{ width: 16, height: 16 }} />Add Company
           </button>
           <ExportDropdown />
-          <button onClick={logout} className="w-full flex items-center gap-2 px-4 py-2" style={{ color: 'var(--fg-2)' }}>
-            <LogOut className="w-5 h-5" />Sign Out
+          <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', background: 'transparent', border: 0, color: 'var(--fg-2)', fontSize: 'var(--fs-small)', cursor: 'pointer', fontFamily: 'var(--font-sans)', padding: 'var(--space-2) 0' }}>
+            <LogOut style={{ width: 16, height: 16 }} />Sign Out
           </button>
         </div>
       )}
