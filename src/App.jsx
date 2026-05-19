@@ -160,7 +160,13 @@ export default function App() {
     closeConfirm();
   };
 
-  if (!loggedIn) return <><LoginPage /><ToastContainer /></>;
+  if (!loggedIn) return (
+    <div className="app-shell">
+      <StampBar />
+      <LoginPage />
+      <ToastContainer />
+    </div>
+  );
 
   const renderPage = () => {
     switch (tab) {

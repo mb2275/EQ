@@ -118,6 +118,19 @@ body {
   page-break-before: always;
 }
 
+/* ── Login shell responsive ────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+  .login-cover {
+    display: none;
+  }
+  .login-form {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
 /* ── Print Stylesheet ──────────────────────────────────────────────────── */
 @media print {
   /* Hide UI chrome */
