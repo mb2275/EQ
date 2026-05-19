@@ -1,0 +1,243 @@
+/* ==========================================================================
+   QAIC Design System — Colors & Type
+   Qatari Algerian Investment Company
+   Source: QAIC_A4POT_092011.potx (PowerPoint corporate template, 2011)
+   ========================================================================== */
+
+/* ---------- Web font (Arial fallback chain — see fonts/README.md) -------- */
+/* The original template uses Arial throughout. We layer Liberation Sans /
+   system Arial as the canonical face. No webfont file is required because
+   Arial is universally available; Helvetica/system-ui are listed as the
+   nearest cross-platform fallbacks. */
+
+:root {
+  /* ====================================================================
+     COLOR — Brand
+     ==================================================================== */
+
+  /* Primary — drawn from the QAIC mark and the title-slide background.
+     The logo's two flag-derived panels: maroon (Qatar) + dark green (Algeria),
+     wrapped around a navy corporate identity used for cover/section pages. */
+  --qaic-navy:        #002960;  /* Title slide background, primary brand navy */
+  --qaic-navy-deep:   #001a3d;  /* Hover/pressed state for navy surfaces */
+  --qaic-maroon:      #7D0042;  /* Qatar flag panel of the logo arch */
+  --qaic-maroon-dark: #700000;  /* Logo accent / decorative band */
+  --qaic-green:       #1F5D3A;  /* Algeria flag panel of the logo arch */
+  --qaic-gold:        #EDB40F;  /* Hyperlinks, theme accent (theme dk2) */
+
+  /* ====================================================================
+     COLOR — Slide / data-vis palette (from theme1.xml accent ramp)
+     ==================================================================== */
+  --accent-1:         #D8DFEC;  /* Pale blue — fill / table backgrounds */
+  --accent-2:         #5D8BFF;  /* Mid blue — secondary chart series */
+  --accent-3:         #0055C7;  /* Bright blue — primary chart series */
+  --accent-4:         #002960;  /* Same as navy — emphasis / titles */
+  --accent-5:         #909090;  /* Neutral grey — supporting data */
+  --accent-6:         #353535;  /* Charcoal — strongest neutral */
+
+  /* ====================================================================
+     COLOR — Neutrals (slide-master derived)
+     ==================================================================== */
+  --black:            #000000;
+  --white:            #FFFFFF;
+  --grey-900:         #353535;
+  --grey-700:         #474747;  /* Theme dk1 — body text */
+  --grey-500:         #808080;
+  --grey-400:         #909090;
+  --grey-200:         #D8DFEC;
+  --grey-100:         #EFF2F8;  /* Derived — page tint */
+  --grey-50:          #F7F9FC;  /* Derived — subtle panel */
+
+  /* ====================================================================
+     SEMANTIC — Foreground / background
+     ==================================================================== */
+  --fg-1:             var(--grey-700);   /* Primary body text */
+  --fg-2:             var(--grey-500);   /* Secondary / metadata */
+  --fg-3:             var(--grey-400);   /* Tertiary / footnote */
+  --fg-on-navy:       var(--white);
+  --fg-on-maroon:     var(--white);
+  --fg-link:          var(--qaic-gold);
+  --fg-link-visited:  var(--qaic-navy);
+
+  --bg-page:          var(--white);
+  --bg-tint:          var(--grey-50);
+  --bg-panel:         var(--grey-100);
+  --bg-cover:         var(--qaic-navy);   /* Title slide background */
+
+  /* ====================================================================
+     SEMANTIC — Borders & dividers
+     ==================================================================== */
+  --border-hairline:  #DCE2EC;            /* 1px page rules */
+  --border-strong:    var(--qaic-navy);   /* Title underlines, table heads */
+  --border-accent:    var(--qaic-maroon); /* Decorative emphasis */
+
+  /* ====================================================================
+     TYPE — Families
+     ==================================================================== */
+  --font-sans:  Arial, "Liberation Sans", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  --font-mono:  "Courier New", Courier, ui-monospace, monospace;
+
+  /* ====================================================================
+     TYPE — Base scale (from template: 22pt title / 18pt subtitle / 12pt body)
+     1pt ≈ 1.333px. Scale tuned for screen at 16px base.
+     ==================================================================== */
+  --fs-display:   40px;   /* Cover title ([Presentation Title]) */
+  --fs-h1:        29px;   /* 22pt — slide titles */
+  --fs-h2:        24px;   /* 18pt — slide subtitles */
+  --fs-h3:        18px;   /* Section labels */
+  --fs-body:      16px;   /* 12pt — body */
+  --fs-small:     13px;   /* 10pt — supporting text */
+  --fs-caption:   11px;   /* 8pt — footnotes, sources, page numbers */
+  --fs-meta:      10px;   /* 7.5pt — confidentiality stamp */
+
+  --lh-tight:     1.15;
+  --lh-snug:      1.3;
+  --lh-normal:    1.45;
+  --lh-loose:     1.6;
+
+  --fw-regular:   400;
+  --fw-bold:      700;
+
+  --tracking-tight:   -0.01em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.04em;
+  --tracking-stamp:   0.18em;   /* Used for "STRICTLY PRIVATE & CONFIDENTIAL" */
+
+  /* ====================================================================
+     SPACING (4-pt grid; A4 deck has generous outer margins)
+     ==================================================================== */
+  --space-0:   0;
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   24px;
+  --space-6:   32px;
+  --space-7:   48px;
+  --space-8:   64px;
+  --space-9:   96px;
+
+  /* ====================================================================
+     RADII — minimal, the brand is squared-off corporate finance
+     ==================================================================== */
+  --radius-0:   0;
+  --radius-1:   2px;
+  --radius-2:   4px;
+  --radius-pill: 999px;
+
+  /* ====================================================================
+     ELEVATION — flat by default; subtle depth only on interactive panels
+     ==================================================================== */
+  --shadow-0:   none;
+  --shadow-1:   0 1px 2px rgba(0, 41, 96, 0.08);
+  --shadow-2:   0 4px 12px rgba(0, 41, 96, 0.10);
+  --shadow-3:   0 12px 32px rgba(0, 41, 96, 0.14);
+
+  /* ====================================================================
+     MOTION — corporate-finance restraint: short, ease-out, no bounce
+     ==================================================================== */
+  --motion-fast:    120ms;
+  --motion-base:    200ms;
+  --motion-slow:    320ms;
+  --ease-out:       cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out:    cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   SEMANTIC ELEMENT STYLES
+   Use these directly or extend with @apply-style patterns.
+   ========================================================================== */
+
+.qaic-display,
+.qaic h1.cover {
+  font-family: var(--font-sans);
+  font-size:   var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color:       var(--fg-on-navy);
+  letter-spacing: var(--tracking-tight);
+}
+
+.qaic h1, h1.qaic-h1 {
+  font-family: var(--font-sans);
+  font-size:   var(--fs-h1);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  color:       var(--qaic-navy);
+  letter-spacing: var(--tracking-normal);
+  margin: 0 0 var(--space-2) 0;
+}
+
+.qaic h2, h2.qaic-h2 {
+  font-family: var(--font-sans);
+  font-size:   var(--fs-h2);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-snug);
+  color:       var(--fg-1);
+  margin: 0 0 var(--space-3) 0;
+}
+
+.qaic h3, h3.qaic-h3 {
+  font-family: var(--font-sans);
+  font-size:   var(--fs-h3);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  color:       var(--qaic-navy);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin: 0 0 var(--space-2) 0;
+}
+
+.qaic p, p.qaic {
+  font-family: var(--font-sans);
+  font-size:   var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+  color:       var(--fg-1);
+  margin: 0 0 var(--space-3) 0;
+  text-wrap:   pretty;
+}
+
+.qaic small, .qaic-small {
+  font-size:   var(--fs-small);
+  color:       var(--fg-2);
+  line-height: var(--lh-normal);
+}
+
+.qaic-footnote {
+  font-size:   var(--fs-caption);
+  color:       var(--fg-2);
+  line-height: var(--lh-normal);
+}
+
+.qaic-source {
+  font-size:   var(--fs-caption);
+  color:       var(--fg-2);
+  font-style:  italic;
+}
+
+.qaic-confidential {
+  font-size:   var(--fs-meta);
+  color:       var(--fg-2);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+  font-weight: var(--fw-regular);
+}
+
+.qaic code, code.qaic {
+  font-family: var(--font-mono);
+  font-size:   0.92em;
+  background:  var(--bg-panel);
+  padding:     1px 4px;
+  border-radius: var(--radius-1);
+  color:       var(--qaic-navy);
+}
+
+.qaic a, a.qaic {
+  color: var(--fg-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+.qaic a:hover, a.qaic:hover { color: var(--qaic-navy); }
+.qaic a:visited, a.qaic:visited { color: var(--fg-link-visited); }

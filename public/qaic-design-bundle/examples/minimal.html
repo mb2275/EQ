@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=1280, initial-scale=1"/>
+  <title>QAIC Design System · Component Reference</title>
+  <link rel="icon" href="../assets/qaic-logo-mark.jpeg"/>
+  <link rel="stylesheet" href="../css/qaic-tokens.css"/>
+  <link rel="stylesheet" href="../css/qaic-platform.css"/>
+  <link rel="stylesheet" href="../css/qaic-platform-v2.css"/>
+  <style>
+    /* Page-local: section dividers + the swatch grid. Nothing here belongs
+       in the design system itself — these are just to LAY OUT the reference. */
+    body { padding: 0; }
+    .ref-shell { max-width: 1280px; margin: 0 auto; padding: 48px 32px 96px; }
+    .ref-cover {
+      background: var(--qaic-navy);
+      color: var(--white);
+      padding: 56px 32px;
+      margin: -48px -32px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ref-cover::after {
+      content: '';
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 8px;
+      background: linear-gradient(to bottom,
+        var(--qaic-maroon) 0%, var(--qaic-maroon) 33%,
+        var(--white) 33%, var(--white) 38%,
+        var(--qaic-green) 38%, var(--qaic-green) 100%);
+    }
+    .ref-cover .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--qaic-gold);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .ref-cover h1 {
+      font-family: var(--font-sans);
+      margin: 0;
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      max-width: 720px;
+    }
+    .ref-cover .lede {
+      margin-top: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.85);
+      max-width: 640px;
+    }
+    .ref-section { margin-bottom: 64px; }
+    .ref-section__head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      border-bottom: 2px solid var(--qaic-navy);
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+    }
+    .ref-section__head h2 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--qaic-navy);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .ref-section__head .tag {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+      font-weight: 700;
+    }
+    .ref-section h3 {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+      font-weight: 700;
+      margin: 32px 0 12px;
+    }
+
+    /* Swatch grids */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+    }
+    .swatch {
+      background: var(--white);
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .swatch__chip {
+      height: 64px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+    .swatch__info { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+    .swatch__name {
+      font-weight: 700;
+      color: var(--qaic-navy);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+    .swatch__token {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--fg-2);
+    }
+    .swatch__hex {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--fg-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* Type specimen */
+    .type-row {
+      display: grid;
+      grid-template-columns: 240px 1fr 140px;
+      gap: 24px;
+      align-items: baseline;
+      padding: 16px 0;
+      border-bottom: 1px solid #EEF1F6;
+    }
+    .type-row__meta {
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 11px;
+    }
+    .type-row__meta strong { color: var(--qaic-navy); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .type-row__meta span { color: var(--fg-2); font-family: var(--font-mono); font-size: 10.5px; }
+    .type-row__sample { color: var(--qaic-navy); }
+    .type-row__size {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-3);
+    }
+
+    /* Demo grid for components */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .demo {
+      border: 1px solid var(--border-hairline);
+      padding: 20px;
+      background: var(--white);
+    }
+    .demo h4 {
+      margin: 0 0 14px;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+      font-weight: 700;
+    }
+    .demo__row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 12px;
+    }
+    .demo__row:last-child { margin-bottom: 0; }
+    .demo code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: var(--bg-tint);
+      padding: 2px 5px;
+      color: var(--qaic-navy);
+      border-radius: 2px;
+    }
+
+    /* Code block */
+    .code-block {
+      background: var(--qaic-navy);
+      color: rgba(255,255,255,0.95);
+      padding: 20px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 2px;
+    }
+    .code-block .comment { color: rgba(255,255,255,0.45); }
+    .code-block .keyword { color: var(--qaic-gold); }
+    .code-block .string { color: #6BCC95; }
+
+    .spacing-grid {
+      display: flex; gap: 24px; align-items: flex-end; padding: 24px 0;
+      border-top: 1px solid #EEF1F6;
+      border-bottom: 1px solid #EEF1F6;
+      flex-wrap: wrap;
+    }
+    .space-token {
+      display: flex; flex-direction: column; gap: 8px; align-items: center;
+      font-size: 11px;
+    }
+    .space-token__bar {
+      background: var(--qaic-navy);
+      width: 32px;
+    }
+    .space-token__label {
+      font-family: var(--font-mono);
+      color: var(--fg-2);
+      font-size: 10.5px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────────────────────────────────────────────────────────────────────
+     COVER
+     ──────────────────────────────────────────────────────────────────────── -->
+<div class="ref-shell">
+  <div class="ref-cover">
+    <div class="eyebrow">QAIC Design System · Component Reference</div>
+    <h1>Tokens, components and conventions for institutional buy-side UI.</h1>
+    <p class="lede">
+      Every primitive in the QAIC design system on one page. Use this as a visual
+      contract when generating UI in AI tools, briefing developers, or QAing
+      your own implementation. All examples are live — view source to see the
+      class names.
+    </p>
+  </div>
+
+  <!-- ──────────────────────────────────────────────────────────────────────
+       COLOURS
+       ────────────────────────────────────────────────────────────────────── -->
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2>Colour</h2>
+      <span class="tag">Brand · Semantic · Neutrals</span>
+    </div>
+
+    <h3>Brand Palette</h3>
+    <div class="swatches">
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--qaic-navy);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Navy</span>
+          <span class="swatch__token">--qaic-navy</span>
+          <span class="swatch__hex">#002960</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--qaic-navy-deep);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Navy · Deep</span>
+          <span class="swatch__token">--qaic-navy-deep</span>
+          <span class="swatch__hex">#001A3D</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--qaic-maroon);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Maroon</span>
+          <span class="swatch__token">--qaic-maroon</span>
+          <span class="swatch__hex">#7D0042</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--qaic-green);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Green</span>
+          <span class="swatch__token">--qaic-green</span>
+          <span class="swatch__hex">#1F5D3A</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--qaic-gold);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Gold</span>
+          <span class="swatch__token">--qaic-gold</span>
+          <span class="swatch__hex">#EDB40F</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>Neutrals</h3>
+    <div class="swatches">
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--white); border: 1px solid #DCE2EC;"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">White</span>
+          <span class="swatch__token">--white</span>
+          <span class="swatch__hex">#FFFFFF</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--bg-tint);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Page Tint</span>
+          <span class="swatch__token">--bg-tint</span>
+          <span class="swatch__hex">#F7F9FC</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--bg-panel);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Panel</span>
+          <span class="swatch__token">--bg-panel</span>
+          <span class="swatch__hex">#EFF2F8</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--border-hairline);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Hairline</span>
+          <span class="swatch__token">--border-hairline</span>
+          <span class="swatch__hex">#DCE2EC</span>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__chip" style="background: var(--fg-1);"></div>
+        <div class="swatch__info">
+          <span class="swatch__name">Body Text</span>
+          <span class="swatch__token">--fg-1</span>
+          <span class="swatch__hex">#474747</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────────────────────────────────
+       TYPE
+       ────────────────────────────────────────────────────────────────────── -->
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2>Type</h2>
+      <span class="tag">Arial · 4-stop scale</span>
+    </div>
+
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>DISPLAY</strong>
+        <span>var(--fs-display) · 700</span>
+      </div>
+      <div class="type-row__sample" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: -0.018em; line-height: 1;">Equity Research</div>
+      <div class="type-row__size">40 / 1.0</div>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>H1</strong>
+        <span>var(--fs-h1) · 700</span>
+      </div>
+      <div class="type-row__sample" style="font-size: var(--fs-h1); font-weight: 700; letter-spacing: -0.012em; line-height: 1.15;">Coverage universe</div>
+      <div class="type-row__size">29 / 1.15</div>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>H2</strong>
+        <span>var(--fs-h2) · 400</span>
+      </div>
+      <div class="type-row__sample" style="font-size: var(--fs-h2); font-weight: 400; line-height: 1.3;">Active coverage across the institutional book</div>
+      <div class="type-row__size">24 / 1.3</div>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>H3 · EYEBROW</strong>
+        <span>var(--fs-h3) · uppercase · 0.18em</span>
+      </div>
+      <div class="type-row__sample" style="font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-3);">Investment Thesis · Updated</div>
+      <div class="type-row__size">11 · 0.18em</div>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>BODY</strong>
+        <span>var(--fs-body) · 400</span>
+      </div>
+      <div class="type-row__sample" style="font-size: var(--fs-body); color: var(--fg-1); line-height: 1.5;">Services-led margin expansion remains the structural anchor of the thesis.</div>
+      <div class="type-row__size">16 / 1.5</div>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>SMALL</strong>
+        <span>var(--fs-small)</span>
+      </div>
+      <div class="type-row__sample" style="font-size: var(--fs-small); color: var(--fg-2); line-height: 1.5;">Source: Bloomberg, FactSet. Prices refreshed at market close.</div>
+      <div class="type-row__size">13 / 1.5</div>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">
+        <strong>CONFIDENTIAL STAMP</strong>
+        <span>var(--fs-meta) · 0.18em</span>
+      </div>
+      <div class="type-row__sample" style="font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--qaic-maroon);">Strictly Private &amp; Confidential</div>
+      <div class="type-row__size">10 · 0.18em</div>
+    </div>
+
+    <h3>Numeric Convention</h3>
+    <p style="font-size: 13px; color: var(--fg-1); line-height: 1.6; max-width: 720px;">
+      All financial figures use <code style="font-family: var(--font-mono); font-size: 12px; background: var(--bg-tint); padding: 2px 5px;">font-variant-numeric: tabular-nums</code>
+      and <code style="font-family: var(--font-mono); font-size: 12px; background: var(--bg-tint); padding: 2px 5px;">"tnum" on</code> feature-settings.
+      Currency suffix renders in muted small caps (10px, `--fg-3`).
+    </p>
+    <p style="font-size: 22px; color: var(--qaic-navy); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">
+      $3,340.00 <span style="font-size: 12px; color: var(--fg-3); font-weight: 400; letter-spacing: 0.05em; margin-left: 4px;">USD</span>
+      · +9.8% · 32.4×
+    </p>
+  </section>
+
+  <!-- ──────────────────────────────────────────────────────────────────────
+       SPACING
+       ────────────────────────────────────────────────────────────────────── -->
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2>Spacing &amp; Radii</h2>
+      <span class="tag">4-pt grid · square corners</span>
+    </div>
+
+    <h3>Spacing scale</h3>
+    <div class="spacing-grid">
+      <div class="space-token"><div class="space-token__bar" style="height: 4px;"></div><span class="space-token__label">--space-1<br/>4px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 8px;"></div><span class="space-token__label">--space-2<br/>8px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 12px;"></div><span class="space-token__label">--space-3<br/>12px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 16px;"></div><span class="space-token__label">--space-4<br/>16px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 24px;"></div><span class="space-token__label">--space-5<br/>24px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 32px;"></div><span class="space-token__label">--space-6<br/>32px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 48px;"></div><span class="space-token__label">--space-7<br/>48px</span></div>
+      <div class="space-token"><div class="space-token__bar" style="height: 64px;"></div><span class="space-token__label">--space-8<br/>64px</span></div>
+    </div>
+
+    <h3>Radii</h3>
+    <p style="font-size: 13px; color: var(--fg-1); max-width: 600px; margin-bottom: 16px;">
+      Corporate-finance aesthetic — keep radii at 0–2px. <strong style="color: var(--qaic-maroon);">Do not use 8px+ rounded corners.</strong>
+    </p>
+    <div style="display: flex; gap: 16px;">
+      <div style="width: 80px; height: 80px; background: var(--qaic-navy); border-radius: 0; display: flex; align-items: flex-end; justify-content: center; color: var(--white); font-family: var(--font-mono); font-size: 10px; padding-bottom: 6px;">0px</div>
+      <div style="width: 80px; height: 80px; background: var(--qaic-navy); border-radius: 2px; display: flex; align-items: flex-end; justify-content: center; color: var(--white); font-family: var(--font-mono); font-size: 10px; padding-bottom: 6px;">2px</div>
+      <div style="width: 80px; height: 80px; background: var(--qaic-navy); border-radius: 4px; display: flex; align-items: flex-end; justify-content: center; color: var(--white); font-family: var(--font-mono); font-size: 10px; padding-bottom: 6px;">4px</div>
+      <div style="width: 80px; height: 80px; background: #DCE2EC; border-radius: 12px; display: flex; align-items: flex-end; justify-content: center; color: var(--qaic-maroon); font-family: var(--font-mono); font-size: 10px; padding-bottom: 6px;">✗ 12px</div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────────────────────────────────
+       COMPONENTS
+       ────────────────────────────────────────────────────────────────────── -->
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2>Components</h2>
+      <span class="tag">Live examples · view source for class names</span>
+    </div>
+
+    <div class="demo-grid">
+
+      <div class="demo">
+        <h4>Buttons</h4>
+        <div class="demo__row">
+          <button class="btn">Primary</button>
+          <button class="btn btn--ghost">Ghost</button>
+          <button class="btn btn--maroon">Danger</button>
+        </div>
+        <div class="demo__row">
+          <button class="btn btn--sm">Small</button>
+          <button class="btn btn--ghost btn--sm">Small ghost</button>
+        </div>
+      </div>
+
+      <div class="demo">
+        <h4>Rating chips</h4>
+        <div class="demo__row">
+          <span class="chip chip--positive">▲ Positive</span>
+          <span class="chip chip--neutral">— Neutral</span>
+        </div>
+        <div class="demo__row">
+          <span class="chip chip--negative">▼ Negative</span>
+          <span class="chip chip--review">Under Review</span>
+        </div>
+        <div class="demo__row">
+          <span class="chip chip--type">Earnings</span>
+          <span class="chip chip--type">Broker Report</span>
+        </div>
+      </div>
+
+      <div class="demo">
+        <h4>Input · Select</h4>
+        <div class="demo__row" style="display: block;">
+          <input class="input" type="text" placeholder="Search ticker, company…" style="width: 100%; margin-bottom: 8px;"/>
+          <select class="select" style="width: 100%;">
+            <option>All sectors</option>
+            <option>Energy</option>
+            <option>Financials</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="demo">
+        <h4>Segmented control · .filter-segment</h4>
+        <div class="filter-segment">
+          <button aria-pressed="true">All</button>
+          <button>Positive</button>
+          <button>Neutral</button>
+          <button>Review</button>
+        </div>
+      </div>
+
+      <div class="demo" style="grid-column: span 2;">
+        <h4>KPI tile</h4>
+        <div class="kpi-row" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="kpi kpi--total">
+            <div class="kpi__label">Names Covered</div>
+            <div class="kpi__value">24</div>
+            <div class="kpi__sub">Active mandate</div>
+          </div>
+          <div class="kpi kpi--positive">
+            <div class="kpi__label">Gross Upside · Avg</div>
+            <div class="kpi__value">+12.4%</div>
+            <div class="kpi__sub">Across active book</div>
+          </div>
+          <div class="kpi kpi--review">
+            <div class="kpi__label">Active Theses</div>
+            <div class="kpi__value">21<span style="font-size: 14px; color: var(--fg-3); font-weight: 400;"> / 24</span></div>
+            <div class="kpi__sub">62 cumulative rating actions</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo" style="grid-column: span 2;">
+        <h4>Coverage table</h4>
+        <div class="coverage-table-wrap">
+          <table class="coverage-table">
+            <thead>
+              <tr>
+                <th>Ticker / Company</th>
+                <th>Sector</th>
+                <th>Rating</th>
+                <th class="num">Last Close</th>
+                <th class="num">Target</th>
+                <th class="num">Upside</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="ticker">QNBK QD</div><div class="co-name">Qatar National Bank</div></td>
+                <td style="font-size: 12px;">Financials</td>
+                <td><span class="chip chip--positive">▲ Positive</span></td>
+                <td class="num strong">17.85<span class="ccy">QAR</span></td>
+                <td class="num strong">19.40<span class="ccy">QAR</span></td>
+                <td class="num"><span class="upside-positive">+8.7%</span></td>
+              </tr>
+              <tr>
+                <td><div class="ticker">IQCD QD</div><div class="co-name">Industries Qatar</div></td>
+                <td style="font-size: 12px;">Materials</td>
+                <td><span class="chip chip--neutral">— Neutral</span></td>
+                <td class="num strong">13.55<span class="ccy">QAR</span></td>
+                <td class="num strong">13.20<span class="ccy">QAR</span></td>
+                <td class="num"><span class="upside-negative">−2.6%</span></td>
+              </tr>
+              <tr>
+                <td><div class="ticker">TSLA US</div><div class="co-name">Tesla, Inc.</div></td>
+                <td style="font-size: 12px;">Consumer Disc.</td>
+                <td><span class="chip chip--review">Under Review</span></td>
+                <td class="num strong">268.40<span class="ccy">USD</span></td>
+                <td class="num strong">245.00<span class="ccy">USD</span></td>
+                <td class="num"><span class="upside-negative">−8.7%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="demo">
+        <h4>Confidentiality stamp</h4>
+        <div style="padding: 8px 0; font-size: 10px; letter-spacing: 0.18em; color: var(--qaic-maroon); text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+          <span style="width: 6px; height: 6px; background: var(--qaic-maroon); border-radius: 50%; display: inline-block;"></span>
+          Strictly Private &amp; Confidential
+        </div>
+      </div>
+
+      <div class="demo">
+        <h4>Section title</h4>
+        <div class="section-title" style="margin: 0;">
+          <div>
+            <h1 style="font-size: 22px;">Investment Thesis</h1>
+            <div class="sub">Three pillars · 12–36 month horizon</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────────────────────────────────
+       USAGE
+       ────────────────────────────────────────────────────────────────────── -->
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2>Wire it up</h2>
+      <span class="tag">3-step install</span>
+    </div>
+
+    <p style="font-size: 14px; line-height: 1.7; color: var(--fg-1); max-width: 720px;">
+      Drop the <code style="font-family: var(--font-mono); background: var(--bg-tint); padding: 2px 6px;">qaic-design-bundle/css/</code>
+      folder into your project's public/static assets directory, then add three
+      <code style="font-family: var(--font-mono); background: var(--bg-tint); padding: 2px 6px;">&lt;link&gt;</code>
+      tags in your root layout — in this order:
+    </p>
+
+    <div class="code-block">
+<span class="comment">&lt;!-- 1. Tokens (CSS variables) come first --&gt;</span>
+&lt;<span class="keyword">link</span> rel=<span class="string">"stylesheet"</span> href=<span class="string">"/qaic/css/qaic-tokens.css"</span> /&gt;
+<span class="comment">&lt;!-- 2. Base component styles --&gt;</span>
+&lt;<span class="keyword">link</span> rel=<span class="string">"stylesheet"</span> href=<span class="string">"/qaic/css/qaic-platform.css"</span> /&gt;
+<span class="comment">&lt;!-- 3. Refined buy-side overrides (optional but recommended) --&gt;</span>
+&lt;<span class="keyword">link</span> rel=<span class="string">"stylesheet"</span> href=<span class="string">"/qaic/css/qaic-platform-v2.css"</span> /&gt;
+    </div>
+
+    <p style="font-size: 14px; line-height: 1.7; color: var(--fg-1); max-width: 720px;">
+      For framework-specific install instructions and the AI codegen prompt
+      template, see <code style="font-family: var(--font-mono); background: var(--bg-tint); padding: 2px 6px;">README.md</code>
+      in the bundle.
+    </p>
+  </section>
+
+  <footer style="border-top: 1px solid var(--border-hairline); padding-top: 20px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-3); display: flex; justify-content: space-between;">
+    <span style="color: var(--qaic-maroon); font-weight: 700;">● Strictly Private &amp; Confidential</span>
+    <span>QAIC Design System · Compiled May 2026</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
