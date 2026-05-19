@@ -21,7 +21,7 @@ export function NavBar() {
             onClick={() => setTab(t)}
             className="py-3 px-2 border-b-2 transition-colors shrink-0"
             style={{
-              borderColor: tab === t ? 'var(--qaic-navy)' : 'transparent',
+              borderColor: tab === t ? 'var(--qaic-gold)' : 'transparent',
               color: tab === t ? 'var(--qaic-navy)' : 'var(--fg-2)',
               fontWeight: tab === t ? 600 : 400,
               fontSize: 'var(--fs-small)',

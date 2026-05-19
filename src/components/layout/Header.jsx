@@ -11,7 +11,7 @@ const CompanyLogo = ({ className = "w-8 h-8" }) => (
   <img src={COMPANY_LOGO} alt="Company Logo" className={className} />
 );
 
-export function Header({ theme, setTheme }) {
+export function Header() {
   const { user, companies, priceLoading, logout } = useAppStore();
   const { showExportMenu, setShowExportMenu, openModal } = useUIStore();
   const selectedCompany = useAppStore(s => s.getSelectedCompany());

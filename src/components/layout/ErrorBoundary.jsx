@@ -27,13 +27,14 @@ export class ErrorBoundary extends React.Component {
                 <line x1="9" y1="9" x2="15" y2="15" />
               </svg>
             </div>
+            <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--qaic-maroon)', fontWeight: 700, letterSpacing: 'var(--tracking-stamp)', textTransform: 'uppercase', marginBottom: 'var(--space-1)' }}>ERROR</div>
             <h1 style={{ fontSize: 'var(--fs-h2)', fontWeight: 700, color: 'var(--qaic-navy)', marginBottom: 'var(--space-2)' }}>Something went wrong</h1>
-            <p style={{ color: 'var(--fg-2)', marginBottom: 'var(--space-5)' }}>
+            <p style={{ color: 'var(--fg-2)', marginBottom: 'var(--space-5)', fontSize: 'var(--fs-small)' }}>
               The application encountered an unexpected error. Please try reloading the page.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="btn"
+              className="btn btn--ghost"
             >
               Reload
             </button>

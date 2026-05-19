@@ -105,12 +105,12 @@ body {
 
 /* ── Toast notification animation ──────────────────────────────────────── */
 @keyframes toast-in {
-  from { transform: translateY(-1rem); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateX(1rem); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
 }
 
 .toast-enter {
-  animation: toast-in 0.3s var(--ease-out);
+  animation: toast-in var(--motion-base, 200ms) var(--ease-out, ease-out);
 }
 
 /* ── Page break utility for print ──────────────────────────────────────── */

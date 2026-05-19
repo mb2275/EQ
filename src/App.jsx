@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 import { useAppStore } from './store/useAppStore.js';
 import { useUIStore } from './store/useUIStore.js';
 import { fetchBulkPrices } from './lib/prices.js';
-import { useTheme } from './hooks/useTheme.js';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.js';
 import { Header } from './components/layout/Header.jsx';
 import { NavBar } from './components/layout/NavBar.jsx';
@@ -18,18 +17,40 @@ import CompanyDetailPage from './pages/CompanyDetailPage.jsx';
 import AnalystsPage from './pages/AnalystsPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 
+const TOAST_STYLES = {
+  error:   { background: 'var(--qaic-maroon)', color: 'var(--white)' },
+  success: { background: 'var(--qaic-green)',  color: 'var(--white)' },
+  info:    { background: 'var(--qaic-navy)',   color: 'var(--white)' },
+  warning: { background: 'var(--qaic-gold)',   color: 'var(--grey-900)' },
+};
+
 function ToastContainer() {
   const { toasts, removeToast } = useUIStore();
   if (toasts.length === 0) return null;
   return (
-    <div className="fixed top-4 right-4 z-[100] space-y-2">
-      {toasts.map(t => (
-        <div key={t.id} className="toast-enter px-4 py-3 text-sm font-medium flex items-center gap-2 text-white"
-          style={{ background: t.type === 'error' ? 'var(--qaic-maroon)' : 'var(--qaic-green)', borderRadius: 'var(--radius-1)', boxShadow: 'var(--shadow-2)' }}>
-          <span>{t.message}</span>
-          <button onClick={() => removeToast(t.id)} className="text-white/70 hover:text-white ml-2">×</button>
-        </div>
-      ))}
+    <div className="fixed top-4 right-4 z-[100]" role="status" aria-live="polite"
+      style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+      {toasts.map(t => {
+        const s = TOAST_STYLES[t.type] || TOAST_STYLES.success;
+        return (
+          <div key={t.id} className="toast-enter flex items-center gap-2"
+            style={{ ...s, padding: '10px 16px', fontSize: 'var(--fs-small)', fontWeight: 700, border: '1px solid rgba(0,0,0,0.08)', borderRadius: 0, boxShadow: '0 1px 2px rgba(0,41,96,0.03)' }}>
+            <span>{t.message}</span>
+            <button onClick={() => removeToast(t.id)} style={{ opacity: 0.7, marginLeft: 'var(--space-2)' }}
+              onMouseEnter={e => e.currentTarget.style.opacity = 1}
+              onMouseLeave={e => e.currentTarget.style.opacity = 0.7}>×</button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function StampBar() {
+  return (
+    <div className="stamp-bar print:hidden">
+      <div>STRICTLY PRIVATE &amp; CONFIDENTIAL</div>
+      <div className="right">{format(new Date(), 'dd MMM yyyy').toUpperCase()}</div>
     </div>
   );
 }
@@ -37,9 +58,6 @@ function ToastContainer() {
 export default function App() {
   const { loggedIn, companies, apiCredentials, user, setCompanies, setPriceLoading, setLastPriceRefresh, setPriceRefreshError, updateCompany, deleteCompany, deleteAnalystWithReassignment, resetAnalystPassword, setAdminMessage } = useAppStore();
   const { tab, confirmModal, closeConfirm, addToast } = useUIStore();
-
-  // Theme
-  const { theme, setTheme, resolvedTheme } = useTheme();
 
   // Keyboard shortcuts
   const [showHelp, setShowHelp] = useState(false);
@@ -154,10 +172,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-tint)' }}>
-      <Header theme={theme} setTheme={setTheme} />
+    <div className="app-shell">
+      <StampBar />
+      <Header />
       <NavBar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <main className="app-main">
         {renderPage()}
       </main>
       <AppModals />
